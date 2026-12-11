@@ -187,4 +187,15 @@ describe('Dancer', () => {
     mixer.update(0.05)
     expect(mixer.existingAction(clips.get(0)!.clip)!.getEffectiveWeight()).toBe(1)
   })
+
+  it('restarts a clip that does not loop when it is played again', () => {
+    const { dancer, mixer, clips } = setup()
+    dancer.play('party', 0, 2)
+    mixer.update(10) // the party clip is over and holds its last pose
+    const action = mixer.existingAction(clips.get('party')!.clip)!
+    expect(action.isRunning()).toBe(false)
+    dancer.play('party', 0, 2)
+    expect(action.isRunning()).toBe(true)
+    expect(action.time).toBe(0)
+  })
 })

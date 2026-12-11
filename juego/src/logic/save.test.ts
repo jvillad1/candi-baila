@@ -22,6 +22,13 @@ describe('save', () => {
     expect(s.dress).toBe(0)
     expect(s.rhythm).toBe(1)
   })
+  it('accepts only the 4 rhythms (0..3)', () => {
+    const at = (rhythm: unknown) => loadSave(fake({'candi-baila-v1':JSON.stringify({rhythm})})).rhythm
+    expect(at(3)).toBe(3)
+    expect(at(0)).toBe(0)
+    expect(at(4)).toBe(1)
+    expect(at(-1)).toBe(1)
+  })
   it('prefers v1 key over demo key; round-trips', () => {
     const saved: Record<string,string> = {}
     const s: SaveV1 = {v:1,train:[3,null,null,null,null,null,null,null],rhythm:2,layers:{drum:false,shk:true,bass:true,lead:false},speed:0,dress:3,hora:1,yt:{id:'z',bpm:90,off:0}}

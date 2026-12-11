@@ -1,0 +1,70 @@
+/* Adapted from the 2D demo (prototipo/candi-baila-demo.html): on top the 3D room with Candi;
+   below, the step train, the step library and the music console. One screen, big buttons. */
+:root {
+  color-scheme: dark;
+  --noche: #22124a; --panel: #33206b; --panel-2: #4a3496; --tiza: #fff6e5; --tenue: #cdc2f2;
+  --fucsia: #ff3d8b; --sol: #ffd23f; --mar: #1ec8c8; --verde: #3ddc84; --rojo: #ff5a4d; --tinta: #1b0e3d;
+  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --f-body: "Nunito", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--noche); color: var(--tiza); font-family: var(--f-body); display: flex; flex-direction: column;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; overflow-x: hidden;
+}
+#app { flex: 1; min-height: 0; display: flex; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; }
+button:focus-visible { outline: 3px solid var(--tiza); outline-offset: 2px; }
+.app { flex: 1; min-height: 0; width: 100%; max-width: 1100px; margin: 0 auto; display: grid; grid-template-rows: minmax(210px, 1fr) auto auto auto; gap: 10px; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) clamp(92px, 15vw, 150px); gap: 10px; min-height: 0; }
+.stage { position: relative; border-radius: 26px; overflow: hidden; min-height: 0; background: #f4b76a; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.count { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; pointer-events: none; }
+.count span { width: 26px; height: 26px; border-radius: 50%; background: var(--panel-2); transition: transform .08s; }
+.count span.on { background: var(--sol); transform: scale(1.35); }
+.side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.go { flex: 1; min-height: 90px; border-radius: 26px; background: var(--verde); color: var(--tinta); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; box-shadow: 0 6px 0 #1f9b56; }
+.go:active { transform: translateY(4px); box-shadow: 0 2px 0 #1f9b56; }
+.go svg { width: 54%; max-width: 74px; height: auto; fill: currentColor; }
+.dancing .go { background: var(--rojo); box-shadow: 0 6px 0 #b8362c; }
+.swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.swatches button { aspect-ratio: 1; border-radius: 50%; background: var(--c); border: 4px solid transparent; }
+.swatches button[aria-pressed="true"] { border-color: var(--tiza); }
+.train { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; background: var(--panel); border-radius: 22px; padding: 8px; }
+.slot { aspect-ratio: 1; max-height: 86px; width: 100%; border-radius: 16px; background: transparent; border: 3px dashed var(--panel-2); display: flex; align-items: center; justify-content: center; overflow: hidden; transition: transform .1s; }
+.slot.full { background: var(--c); border: 0; animation: pop .25s; }
+.slot.next { border-color: var(--tenue); }
+.slot.now { transform: scale(1.12); box-shadow: 0 0 0 4px var(--tiza); }
+@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } }
+.train.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.mini { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; }
+.lib { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.step { background: var(--c); color: var(--tinta); border-radius: 18px; padding: 4px 2px 6px; display: flex; flex-direction: column; align-items: center; font-family: var(--f-display); font-weight: 800; font-size: .82rem; line-height: 1.1; box-shadow: 0 5px 0 rgba(0, 0, 0, .28); }
+.step:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .28); }
+.step .mini { height: clamp(52px, 9vh, 84px); }
+.music { display: flex; flex-wrap: wrap; gap: 8px 14px; background: var(--panel); border-radius: 22px; padding: 8px; }
+.grp { display: flex; gap: 8px; flex: 1 1 auto; }
+.pad { flex: 1; min-width: 54px; border-radius: 14px; background: var(--panel-2); color: var(--tenue); padding: 6px 4px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-weight: 900; font-size: .72rem; letter-spacing: .01em; }
+.pad svg { width: 26px; height: 26px; fill: currentColor; }
+.pad[aria-pressed="true"] { background: var(--k, var(--sol)); color: var(--tinta); }
+.pad.beat { animation: pulse .6s infinite alternate; }
+@keyframes pulse { to { filter: brightness(1.18); } }
+.dancing .lib, .dancing .music, .dancing .swatches { display: none; }
+.dancing .app { grid-template-rows: minmax(210px, 1fr) auto; }
+.dancing .slot { pointer-events: none; }
+.start { position: fixed; inset: 0; z-index: 20; background: var(--noche); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; }
+.start h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1; margin: 0; color: var(--sol); }
+.start h1 em { font-style: normal; color: var(--fucsia); }
+.start p { margin: 0; color: var(--tenue); font-size: 1.05rem; max-width: 30ch; }
+.start button { width: min(46vw, 210px); aspect-ratio: 1; border-radius: 50%; background: var(--verde); color: var(--tinta); box-shadow: 0 10px 0 #1f9b56; display: flex; align-items: center; justify-content: center; }
+.start button svg { width: 50%; fill: currentColor; margin-left: 6%; }
+.start button:disabled { opacity: .5; }
+.bar { width: min(70vw, 320px); height: 18px; border-radius: 9px; background: var(--panel); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; border-radius: 9px; background: var(--sol); transition: width .2s; }
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+@media (max-width: 700px) { .lib { grid-template-columns: repeat(4, minmax(0, 1fr)); } .train { gap: 5px; padding: 6px; } .slot { border-radius: 11px; } }
+@media (prefers-reduced-motion: reduce) { .pad.beat, .train.shake, .slot.full { animation: none; } }

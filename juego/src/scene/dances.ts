@@ -115,7 +115,11 @@ export class Dancer {
     action.timeScale = timeScaleFor(dc.clip.duration, dc.beats, barSeconds)
     const prev = this.current
     this.current = { id, action, barStart, beats: dc.beats, loop: dc.loop }
-    if (prev && prev.action === action) return // same clip: keep going, new phase origin
+    if (prev && prev.action === action) {
+      // Same clip: a loop keeps going with a new phase origin; a one-shot starts over.
+      if (!dc.loop) action.reset().play()
+      return
+    }
     action.reset()
     action.setLoop(dc.loop ? LoopRepeat : LoopOnce, Infinity)
     action.clampWhenFinished = !dc.loop

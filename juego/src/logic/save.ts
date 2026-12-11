@@ -15,6 +15,7 @@ export type SaveV1 = {
 const KEY = 'candi-baila-v1'
 const DEMO_KEY = 'candi-demo'
 const MAX_STEP = 7
+const MAX_RHYTHM = 3 // Puya, Cumbia, Fiesta, Suave
 
 export function defaultSave(): SaveV1 {
   return {
@@ -77,7 +78,7 @@ export function loadSave(storage: Pick<Storage, 'getItem'>): SaveV1 {
   const out: SaveV1 = {
     v: 1,
     train: parseTrain(src.train, d.train),
-    rhythm: isInt(src.rhythm, 0, 99) ? src.rhythm : d.rhythm,
+    rhythm: isInt(src.rhythm, 0, MAX_RHYTHM) ? src.rhythm : d.rhythm,
     layers,
     speed: isInt(src.speed, 0, 2) ? (src.speed as 0 | 1 | 2) : d.speed,
     dress: isInt(src.dress, 0, 3) ? (src.dress as 0 | 1 | 2 | 3) : d.dress,

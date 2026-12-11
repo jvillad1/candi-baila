@@ -18,6 +18,7 @@ export const DOLL_HEIGHT = 1.1
 
 const FOV = 35
 const FILL = 0.75 // doll height as a share of canvas height
+const DANCE_WIDTH = 1.2 // metres that must fit across (arms out, side steps) on narrow screens
 
 export interface Stage {
   renderer: WebGLRenderer
@@ -39,12 +40,18 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const scene = new Scene()
   scene.background = new Color('#f4b76a')
 
-  // Camera at chest height, distance chosen so the doll fills FILL of the canvas height.
+  // Camera at chest height, distance chosen so the doll fills FILL of the canvas height
+  // (or, on a narrow canvas, so DANCE_WIDTH fits across).
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 40)
-  const dist = DOLL_HEIGHT / FILL / 2 / Math.tan((FOV / 2) * (Math.PI / 180))
+  const halfTan = Math.tan((FOV / 2) * (Math.PI / 180))
   const target = new Vector3(DANCE_SPOT.x, DANCE_SPOT.y + DOLL_HEIGHT * 0.5, DANCE_SPOT.z)
-  camera.position.set(0, DANCE_SPOT.y + DOLL_HEIGHT * 0.75, dist)
-  camera.lookAt(target)
+  function frame(aspect: number): void {
+    const dist = Math.max(DOLL_HEIGHT / FILL / 2 / halfTan, DANCE_WIDTH / 2 / (halfTan * aspect))
+    camera.aspect = aspect
+    camera.position.set(0, DANCE_SPOT.y + DOLL_HEIGHT * 0.75, dist)
+    camera.lookAt(target)
+    camera.updateProjectionMatrix()
+  }
 
   scene.add(new HemisphereLight('#fff1d6', '#c98a5a', 1.0))
 
@@ -68,15 +75,17 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
   const governor = new QualityGovernor({ canLowerPixelRatio: renderer.getPixelRatio() > 1 })
 
+  // The canvas fills its parent element (the stage box of the game, or the whole window).
+  const host = canvas.parentElement
   function resize(): void {
-    const w = window.innerWidth
-    const h = window.innerHeight
+    const w = Math.max(1, host?.clientWidth || window.innerWidth)
+    const h = Math.max(1, host?.clientHeight || window.innerHeight)
     renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
+    frame(w / h)
   }
   resize()
-  window.addEventListener('resize', resize)
+  if (host && typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(host)
+  else window.addEventListener('resize', resize)
 
   const callbacks: Array<(dt: number) => void> = []
   let last = performance.now()
