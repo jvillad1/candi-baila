@@ -1,6 +1,7 @@
 import type { MusicClock } from '../logic/clock'
 import type { SaveV1 } from '../logic/save'
 import { RHYTHMS, eventsAt, type HitEvent, type Rhythm } from '../music/patterns'
+import { routeHit } from './routing'
 import type { Samples } from './samples'
 
 type Layers = SaveV1['layers']
@@ -158,9 +159,8 @@ export class AudioEngine {
     } else {
       for (const e of eventsAt(r, n, this.layers)) {
         const vel = e.vel * (0.86 + Math.random() * 0.28)
-        if (e.inst === 'lead') this.playLead(r, t, e.midi!, stepDur, vel)
-        else if (e.inst === 'bajo') this.hit('bajo', e.midi!, t, vel)
-        else this.hit(e.inst, e.art!, t, vel)
+        if (e.inst === 'lead') this.playLead(r, t, e.midi, stepDur, vel)
+        else routeHit(e, t, vel, (inst, key, tt, v) => this.hit(inst, key, tt, v))
       }
     }
     this.onStep?.(n, t0)

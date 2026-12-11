@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { RHYTHMS, eventsAt } from './patterns'
+import { RHYTHMS, eventsAt, type HitEvent } from './patterns'
+
+const art = (e?: HitEvent) => (e && 'art' in e ? e.art : undefined)
+const midi = (e?: HitEvent) => (e && 'midi' in e ? e.midi : undefined)
 
 const ALL = { drum: true, shk: true, bass: true, lead: true }
 const NONE = { drum: false, shk: false, bass: false, lead: false }
@@ -27,19 +30,19 @@ describe('patterns', () => {
   })
 
   it('reads the 32-step melody and wraps the 16-step patterns', () => {
-    expect(eventsAt(RHYTHMS[1], 16 + 3, ALL).find((e) => e.inst === 'lead')?.midi).toBe(RHYTHMS[1].mel[19])
+    expect(midi(eventsAt(RHYTHMS[1], 16 + 3, ALL).find((e) => e.inst === 'lead'))).toBe(RHYTHMS[1].mel[19])
     expect(eventsAt(RHYTHMS[1], 32, ALL)).toEqual(eventsAt(RHYTHMS[1], 0, ALL))
   })
 
   it('maps characters to instruments and articulations', () => {
     const cumbia = RHYTHMS[1] // shk 'X' at 0, conga '.' at 0, kick x at 0
     const e0 = eventsAt(cumbia, 0, ALL)
-    expect(e0.find((e) => e.inst === 'shaker')?.art).toBe('X')
+    expect(art(e0.find((e) => e.inst === 'shaker'))).toBe('X')
     expect(e0.some((e) => e.inst === 'conga')).toBe(false)
-    expect(eventsAt(cumbia, 2, ALL).find((e) => e.inst === 'conga')?.art).toBe('h')
-    expect(eventsAt(cumbia, 2, ALL).find((e) => e.inst === 'shaker')?.art).toBe('x')
+    expect(art(eventsAt(cumbia, 2, ALL).find((e) => e.inst === 'conga'))).toBe('h')
+    expect(art(eventsAt(cumbia, 2, ALL).find((e) => e.inst === 'shaker'))).toBe('x')
     expect(eventsAt(cumbia, 6, ALL).some((e) => e.inst === 'claves')).toBe(true)
-    expect(eventsAt(RHYTHMS[0], 0, ALL).find((e) => e.inst === 'guiro')?.art).toBe('x')
+    expect(art(eventsAt(RHYTHMS[0], 0, ALL).find((e) => e.inst === 'guiro'))).toBe('x')
   })
 
   it('respects each layer independently', () => {
@@ -52,5 +55,16 @@ describe('patterns', () => {
 
   it('ignores negative (count-in) steps', () => {
     expect(eventsAt(RHYTHMS[0], -4, ALL)).toEqual([])
+  })
+})
+
+describe('event keys', () => {
+  it('every non-lead, non-bajo event has an art; bajo/lead have midi', () => {
+    for (const r of RHYTHMS)
+      for (let n = 0; n < 32; n++)
+        for (const e of eventsAt(r, n, ALL)) {
+          if (e.inst === 'lead' || e.inst === 'bajo') expect(typeof midi(e)).toBe('number')
+          else expect(typeof art(e)).toBe('string')
+        }
   })
 })

@@ -19,12 +19,9 @@ export type Rhythm = {
   mel: Midi[] // 32 steps
 }
 
-export type HitEvent = {
-  inst: 'tambora' | 'conga' | 'claves' | 'shaker' | 'guiro' | 'bajo' | 'lead'
-  art?: string
-  midi?: number
-  vel: number
-}
+export type HitEvent =
+  | { inst: 'tambora' | 'conga' | 'claves' | 'shaker' | 'guiro'; art: string; vel: number }
+  | { inst: 'bajo' | 'lead'; midi: number; vel: number }
 
 const _ = null
 
@@ -62,7 +59,7 @@ export function eventsAt(r: Rhythm, n: number, layers: SaveV1['layers']): HitEve
   const s = n % 16
   const out: HitEvent[] = []
   if (layers.drum) {
-    if (r.kick[s] === 'x') out.push({ inst: 'tambora', vel: 0.95 })
+    if (r.kick[s] === 'x') out.push({ inst: 'tambora', art: 'x', vel: 0.95 })
     const c = r.conga[s]
     if (c !== '.') out.push({ inst: 'conga', art: c, vel: 1 })
     if (r.stick[s] === 'x') out.push({ inst: 'claves', art: 'x', vel: 1 })
