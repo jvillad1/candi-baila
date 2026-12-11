@@ -9,11 +9,16 @@ document.getElementById('app')!.appendChild(canvas)
 
 const stage = createStage(canvas)
 
+const params = new URLSearchParams(location.search)
+
 loadDoll(stage)
-  .then((doll) => stage.onFrame((dt) => doll.update(dt)))
+  .then(async (doll) => {
+    if (params.get('ver') === 'bailes') await (await import('./scene/dance-debug')).danceDebug(stage, doll)
+    stage.onFrame((dt) => doll.update(dt))
+  })
   .catch((e) => console.error('doll failed', e))
 
-if (new URLSearchParams(location.search).has('fps')) {
+if (params.has('fps')) {
   const el = document.createElement('div')
   el.style.cssText =
     'position:fixed;top:6px;left:6px;padding:2px 6px;font:12px monospace;background:#0008;color:#fff;border-radius:4px'
