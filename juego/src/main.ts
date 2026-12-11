@@ -1,6 +1,6 @@
-import { CapsuleGeometry, Mesh, MeshStandardMaterial } from 'three'
+import { loadDoll } from './scene/doll'
 import { loadRoom } from './scene/room'
-import { createStage, DANCE_SPOT, DOLL_HEIGHT } from './scene/stage'
+import { createStage } from './scene/stage'
 
 const canvas = document.createElement('canvas')
 canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block'
@@ -9,15 +9,9 @@ document.getElementById('app')!.appendChild(canvas)
 
 const stage = createStage(canvas)
 
-// Placeholder doll (task 5 replaces it): ~1.1 tall, feet on the dance spot.
-const radius = 0.22
-const placeholder = new Mesh(
-  new CapsuleGeometry(radius, DOLL_HEIGHT - 2 * radius, 8, 16),
-  new MeshStandardMaterial({ color: '#ffd6e8', roughness: 0.7 }),
-)
-placeholder.position.set(DANCE_SPOT.x, DANCE_SPOT.y + DOLL_HEIGHT / 2, DANCE_SPOT.z)
-placeholder.castShadow = true
-stage.scene.add(placeholder)
+loadDoll(stage)
+  .then((doll) => stage.onFrame((dt) => doll.update(dt)))
+  .catch((e) => console.error('doll failed', e))
 
 if (new URLSearchParams(location.search).has('fps')) {
   const el = document.createElement('div')
