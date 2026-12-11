@@ -4,8 +4,8 @@
   color-scheme: dark;
   --noche: #22124a; --panel: #33206b; --panel-2: #4a3496; --tiza: #fff6e5; --tenue: #cdc2f2;
   --fucsia: #ff3d8b; --sol: #ffd23f; --mar: #1ec8c8; --verde: #3ddc84; --rojo: #ff5a4d; --tinta: #1b0e3d;
-  --f-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
-  --f-body: "Nunito", system-ui, sans-serif;
+  --f-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
+  --f-body: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }

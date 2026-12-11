@@ -108,8 +108,8 @@ export class AudioEngine {
   }
 
   /** Route a sample through the same buses (for claps/stomps from onStep). */
-  hit(inst: string, key: string | number, t: number, vel: number): void {
-    this.samples.play(inst, key, t, vel, DRY_INSTS.has(inst as HitEvent['inst']) ? this.dry : this.wet)
+  hit(inst: string, key: string | number, t: number, vel: number, dur?: number): void {
+    this.samples.play(inst, key, t, vel, DRY_INSTS.has(inst as HitEvent['inst']) ? this.dry : this.wet, dur)
   }
 
   fx(kind: 'add' | 'del' | 'full' | 'tap' | 'fanfare'): void {
@@ -160,7 +160,7 @@ export class AudioEngine {
       for (const e of eventsAt(r, n, this.layers)) {
         const vel = e.vel * (0.86 + Math.random() * 0.28)
         if (e.inst === 'lead') this.playLead(r, t, e.midi, stepDur, vel)
-        else routeHit(e, t, vel, (inst, key, tt, v) => this.hit(inst, key, tt, v))
+        else routeHit(e, t, vel, (inst, key, tt, v, d) => this.hit(inst, key, tt, v, d), stepDur)
       }
     }
     this.onStep?.(n, t0)
@@ -173,10 +173,10 @@ export class AudioEngine {
         this.accordion(t, third(m, r.scale), stepDur * 2.4, 0.032 * vel, 6)
         break
       case 'flauta':
-        this.hit('flauta', m, t, vel)
+        this.hit('flauta', m, t, vel, stepDur * 2.8)
         break
       case 'marimba':
-        this.hit('marimba', m, t, vel)
+        this.hit('marimba', m, t, vel, stepDur * 2.8)
         break
       case 'cajita':
         if (this.samples.has('glock')) this.hit('glock', m, t, vel)

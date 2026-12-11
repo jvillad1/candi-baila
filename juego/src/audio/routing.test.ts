@@ -15,4 +15,11 @@ describe('routeHit', () => {
     expect(calls.find((c) => c[0] === 'bajo')?.[1]).toBe(45)
     expect(calls.every((c) => c[2] === 1.5)).toBe(true)
   })
+
+  it('passes a note-off duration only for bajo', () => {
+    const durs = new Map<string, number | undefined>()
+    for (const e of eventsAt(RHYTHMS[0], 0, ALL)) routeHit(e, 0, 1, (i, _k, _t, _v, d) => durs.set(i, d), 0.2)
+    expect(durs.get('bajo')).toBeCloseTo(0.2 * 3.4)
+    expect(durs.get('tambora')).toBeUndefined()
+  })
 })

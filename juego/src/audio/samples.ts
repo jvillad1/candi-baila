@@ -3,6 +3,9 @@ export type Manifest = Record<string, { arts?: Record<string, string[]>; notes?:
 
 type Bank = { arts: Map<string, AudioBuffer[]>; notes: { midi: number; buf: AudioBuffer }[] }
 
+/** Max wait for the whole sample bank; slow wifi continues with what loaded. */
+export const LOAD_TIMEOUT_MS = 20000
+
 /** Decoded sample bank. Missing instruments/samples are silent no-ops. */
 export class Samples {
   private banks = new Map<string, Bank>()
@@ -12,7 +15,13 @@ export class Samples {
   async load(manifestUrl: string, ctx: BaseAudioContext, onProgress?: (done: number, total: number) => void): Promise<void> {
     this.ctx = ctx
     const base = new URL(manifestUrl, globalThis.location?.href)
-    const manifest = (await (await fetch(base)).json()) as Manifest
+    let manifest: Manifest
+    try {
+      manifest = (await (await fetch(base)).json()) as Manifest
+    } catch (e) {
+      console.warn('sound manifest failed; playing without samples', e)
+      return
+    }
     const jobs: { inst: string; art?: string; midi?: number; path: string }[] = []
     for (const [inst, def] of Object.entries(manifest)) {
       for (const [art, paths] of Object.entries(def.arts ?? {})) for (const path of paths) jobs.push({ inst, art, path })
@@ -20,7 +29,7 @@ export class Samples {
     }
     let done = 0
     onProgress?.(0, jobs.length)
-    await Promise.all(
+    const all = Promise.all(
       jobs.map(async (j) => {
         try {
           const res = await fetch(new URL(j.path, base))
@@ -39,6 +48,15 @@ export class Samples {
         onProgress?.(++done, jobs.length)
       }),
     )
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<void>((res) => {
+      timer = setTimeout(() => {
+        console.warn('sample loading timed out; continuing with what loaded')
+        res()
+      }, LOAD_TIMEOUT_MS)
+    })
+    await Promise.race([all.then(() => undefined), timeout])
+    clearTimeout(timer)
     for (const b of this.banks.values()) b.notes.sort((a, c) => a.midi - c.midi)
   }
 
@@ -47,7 +65,7 @@ export class Samples {
   }
 
   /** Play an articulation (string) or the nearest note (midi). Never throws. */
-  play(inst: string, key: string | number, t: number, vel: number, dest?: AudioNode): void {
+  play(inst: string, key: string | number, t: number, vel: number, dest?: AudioNode, dur?: number): void {
     const ctx = this.ctx
     const bank = this.banks.get(inst)
     if (!ctx || !bank) return
@@ -76,6 +94,13 @@ export class Samples {
       src.connect(g)
       g.connect(dest ?? ctx.destination)
       src.start(t)
+      if (dur !== undefined && dur > 0) {
+        // Note-off: short release so pitched samples do not ring their full length.
+        const REL = 0.06
+        g.gain.setValueAtTime(vel, t + dur)
+        g.gain.linearRampToValueAtTime(0, t + dur + REL)
+        src.stop(t + dur + REL)
+      }
     } catch {
       // Ignore: a failed hit must not break the music loop.
     }

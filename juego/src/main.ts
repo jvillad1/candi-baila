@@ -42,8 +42,17 @@ async function bootGame(): Promise<void> {
   const { createUI, speak, LAYERS } = await import('./ui/ui')
   const { renderThumbs } = await import('./ui/thumbs')
 
-  const S: SaveV1 = loadSave(localStorage)
-  const save = () => writeSave(localStorage, S)
+  // Blocked storage (private mode, strict settings) throws on access: fall back to in-memory defaults.
+  let store: Storage | null = null
+  try {
+    store = localStorage
+  } catch {
+    /* no storage */
+  }
+  const S: SaveV1 = loadSave(store ?? { getItem: () => null })
+  const save = () => {
+    if (store) writeSave(store, S)
+  }
 
   let ctx: AudioContext | null = null
   let engine: AudioEngine | null = null
@@ -114,7 +123,14 @@ async function bootGame(): Promise<void> {
   ui.paintDress(S.dress)
   paintMusic()
 
-  const stage = createStage(ui.canvas)
+  let stage: Stage
+  try {
+    stage = createStage(ui.canvas)
+  } catch (e) {
+    console.error('webgl failed', e)
+    showFallback()
+    return
+  }
   fpsMeter(stage)
   loadRoom(stage).catch((e) => console.error('room failed', e))
   const sceneReady = (async () => {
@@ -159,6 +175,24 @@ async function bootGame(): Promise<void> {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     ctx = new AC()
     void ctx.resume()
+    // iPhone silent switch: play as media, not as a sound effect.
+    try {
+      const as = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+      if (as) as.type = 'playback'
+    } catch {
+      /* unsupported */
+    }
+    // iOS suspends the context when the tablet locks or the app is switched: wake it on the next touch.
+    const resumeCtx = () => {
+      if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {})
+    }
+    document.addEventListener('pointerdown', resumeCtx, true)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        resumeCtx()
+        if (mode === 'dancing') requestWake()
+      }
+    })
     unlock(ctx)
     const samples = new Samples()
     clock = new MusicClock(RHYTHMS[S.rhythm].bpm, 1)
@@ -177,9 +211,7 @@ async function bootGame(): Promise<void> {
         soundFrac = t ? d / t : 1
         show()
       })
-      .catch(() => {
-        /* no manifest: play on without samples */
-      })
+      .catch((e) => console.warn('samples failed', e))
     await Promise.all([sounds, sceneReady.then(() => ((sceneDone = true), show()))])
     ui.progress(null)
     ui.hideStart()
@@ -187,6 +219,7 @@ async function bootGame(): Promise<void> {
   }
 
   function startMusic(from: number): void {
+    preview = null // its start was a position on the old clock
     engine?.start(from)
     playing = true
     paintMusic()
@@ -235,10 +268,21 @@ async function bootGame(): Promise<void> {
     ui.setDancing(true)
     ui.setGo(true)
     startMusic(-16)
+    requestWake()
+  }
+
+  function requestWake(): void {
     try {
       navigator.wakeLock
         ?.request('screen')
-        .then((w) => (wake = w))
+        .then((w) => {
+          if (mode !== 'dancing') {
+            void w.release().catch(() => {})
+            return
+          }
+          void wake?.release().catch(() => {})
+          wake = w
+        })
         .catch(() => {})
     } catch {
       /* no wake lock */
@@ -334,6 +378,18 @@ async function bootGame(): Promise<void> {
     }
     doll.setBlink(w < blinkEnd)
   })
+}
+
+/** No WebGL: a friendly screen that sends the family to the 2D game. */
+function showFallback(): void {
+  const box = document.createElement('div')
+  box.style.cssText =
+    'position:fixed;inset:0;z-index:50;background:#22124a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif'
+  box.innerHTML =
+    '<h1 style="margin:0;font-size:2rem">Ay, este aparato no puede mostrar el juego en 3D</h1>' +
+    '<p style="margin:0;font-size:1.2rem">Pero Candi te espera en la versión de siempre.</p>' +
+    '<a href="../" style="background:#2ecc71;color:#102030;font-weight:800;font-size:1.6rem;padding:20px 36px;border-radius:30px;text-decoration:none">Bailar con Candi</a>'
+  document.body.appendChild(box)
 }
 
 /** Plays one silent sample inside the tap (older iOS needs it to unmute Web Audio). */
