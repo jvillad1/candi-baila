@@ -1,0 +1,126 @@
+{
+ "conga": {
+  "arts": {
+   "o": [
+    "conga/o1.wav",
+    "conga/o2.wav",
+    "conga/o3.wav"
+   ],
+   "l": [
+    "conga/l1.wav",
+    "conga/l2.wav",
+    "conga/l3.wav"
+   ],
+   "s": [
+    "conga/s1.wav",
+    "conga/s2.wav",
+    "conga/s3.wav"
+   ],
+   "h": [
+    "conga/h1.wav",
+    "conga/h2.wav",
+    "conga/h3.wav"
+   ]
+  }
+ },
+ "tambora": {
+  "arts": {
+   "x": [
+    "tambora/x1.wav",
+    "tambora/x2.wav",
+    "tambora/x3.wav"
+   ]
+  }
+ },
+ "zapateo": {
+  "arts": {
+   "x": [
+    "zapateo/x1.wav",
+    "zapateo/x2.wav",
+    "zapateo/x3.wav"
+   ]
+  }
+ },
+ "claves": {
+  "arts": {
+   "x": [
+    "claves/x1.wav",
+    "claves/x2.wav",
+    "claves/x3.wav"
+   ]
+  }
+ },
+ "guiro": {
+  "arts": {
+   "x": [
+    "guiro/x1.wav",
+    "guiro/x2.wav"
+   ]
+  }
+ },
+ "palmas": {
+  "arts": {
+   "x": [
+    "palmas/x1.wav",
+    "palmas/x2.wav",
+    "palmas/x3.wav"
+   ]
+  }
+ },
+ "shaker": {
+  "arts": {
+   "x": [
+    "shaker/x1.wav",
+    "shaker/x2.wav",
+    "shaker/x3.wav"
+   ],
+   "X": [
+    "shaker/acc1.wav",
+    "shaker/acc2.wav",
+    "shaker/acc3.wav"
+   ]
+  }
+ },
+ "bajo": {
+  "notes": {
+   "40": "bajo/40.wav",
+   "43": "bajo/43.wav",
+   "46": "bajo/46.wav",
+   "49": "bajo/49.wav",
+   "52": "bajo/52.wav",
+   "55": "bajo/55.wav",
+   "58": "bajo/58.wav",
+   "61": "bajo/61.wav",
+   "64": "bajo/64.wav"
+  }
+ },
+ "flauta": {
+  "notes": {
+   "64": "flauta/64.wav",
+   "69": "flauta/69.wav",
+   "72": "flauta/72.wav",
+   "76": "flauta/76.wav",
+   "81": "flauta/81.wav",
+   "84": "flauta/84.wav"
+  }
+ },
+ "marimba": {
+  "notes": {
+   "60": "marimba/60.wav",
+   "67": "marimba/67.wav",
+   "71": "marimba/71.wav",
+   "77": "marimba/77.wav",
+   "84": "marimba/84.wav"
+  }
+ },
+ "glock": {
+  "notes": {
+   "67": "glock/67.wav",
+   "72": "glock/72.wav",
+   "79": "glock/79.wav",
+   "84": "glock/84.wav",
+   "91": "glock/91.wav",
+   "96": "glock/96.wav"
+  }
+ }
+}
