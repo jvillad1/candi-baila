@@ -180,13 +180,14 @@ def main():
     src = os.path.abspath(sys.argv[1])
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'sonidos')
     out = os.path.abspath(out)
-    manifest, counts = {}, {}
+    manifest, counts, skipped = {}, {}, []
 
     def emit(inst, rel, source, max_sec):
         try:
             write_wav(os.path.join(out, rel), process(os.path.join(src, source), max_sec))
         except Exception as e:  # skip unreadable source, keep going
             print('WARN skip %s: %s' % (source, e))
+            skipped.append(source)
             return False
         counts[inst] = counts.get(inst, 0) + 1
         return True
@@ -207,6 +208,8 @@ def main():
             rel = '%s/%d.wav' % (inst, m)
             if emit(inst, rel, source, NOTE_MAX):
                 manifest.setdefault(inst, {}).setdefault('notes', {})[str(m)] = rel
+    if skipped:  # never write a manifest that silently lost variants/notes
+        sys.exit('ERROR: %d source(s) skipped, manifest not written' % len(skipped))
     with open(os.path.join(out, 'manifest.json'), 'w') as f:
         json.dump(manifest, f, indent=1)
     total = 0
@@ -217,4 +220,5 @@ def main():
     print('total %.2f MB' % (total / 1e6))
 
 
-main()
+if __name__ == '__main__':
+    main()
