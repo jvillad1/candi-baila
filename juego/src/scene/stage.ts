@@ -3,7 +3,7 @@ import {
   Color,
   DirectionalLight,
   HemisphereLight,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   Scene,
   SpotLight,
@@ -32,7 +32,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const dpr = window.devicePixelRatio || 1
   renderer.setPixelRatio(Math.min(dpr, 2))
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = PCFSoftShadowMap
+  renderer.shadowMap.type = PCFShadowMap
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
 
@@ -54,6 +54,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 12 })
+  sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.0005
   scene.add(sun, sun.target)
 

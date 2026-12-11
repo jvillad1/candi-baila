@@ -134,6 +134,7 @@ async function place(loader: GLTFLoader, p: Placement): Promise<Object3D> {
   tint(model, p.tints ?? {})
   const size = new Box3().setFromObject(model).getSize(new Vector3())
   const k = p.width !== undefined ? p.width / size.x : (p.height as number) / size.y
+  if (!Number.isFinite(k) || k <= 0) throw new Error(`${p.file}: empty bounding box`)
   model.scale.setScalar(k)
   // Re-measure after scaling, then center on x/z and sit on y.
   const box = new Box3().setFromObject(model)
